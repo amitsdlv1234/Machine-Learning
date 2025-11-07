@@ -1,0 +1,227 @@
+
+# 🏡 Project: House Price Prediction using Linear, Ridge & Lasso Regression
+
+---
+
+## **1. Objective**
+
+Predict house prices based on features like area, number of bedrooms, and age using:
+
+* **Linear Regression**
+* **Ridge Regression**
+* **Lasso Regression**
+
+Then, compare model performances using metrics such as **MSE**, **MAE**, and **R²**.
+
+---
+
+## **2. Dataset**
+
+You can create a simple dataset like this (save as `house_data.csv`):
+
+```
+Area,Bedrooms,Age,Price
+1200,2,10,180000
+1500,3,5,240000
+1700,3,3,270000
+2000,4,2,310000
+2200,4,1,350000
+2500,5,2,400000
+2700,5,5,415000
+3000,6,7,450000
+3200,6,10,460000
+3500,7,12,480000
+```
+
+You can also use a larger dataset later (e.g., from Kaggle: *House Prices — Advanced Regression Techniques*).
+
+---
+
+## **3. Project Structure**
+
+```
+house-price-prediction/
+│
+├── house_data.csv
+├── house_price_regression.ipynb
+├── README.md
+└── requirements.txt
+```
+
+---
+
+## **4. Implementation**
+
+Below is the **full project code** (runnable in Jupyter Notebook or VS Code):
+
+```python
+# ===============================
+# 🏡 House Price Prediction Project
+# ===============================
+
+# Step 1. Import Libraries
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression, Ridge, Lasso
+from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
+
+# Step 2. Load Dataset
+df = pd.read_csv('house_data.csv')
+print("Dataset Preview:")
+print(df.head())
+
+# Step 3. Split Features (X) and Target (y)
+X = df[['Area', 'Bedrooms', 'Age']]
+y = df['Price']
+
+# Step 4. Split into Train and Test Sets
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Step 5. Train Models
+linear_model = LinearRegression()
+ridge_model = Ridge(alpha=1.0)
+lasso_model = Lasso(alpha=0.1)
+
+linear_model.fit(X_train, y_train)
+ridge_model.fit(X_train, y_train)
+lasso_model.fit(X_train, y_train)
+
+# Step 6. Predict
+y_pred_linear = linear_model.predict(X_test)
+y_pred_ridge = ridge_model.predict(X_test)
+y_pred_lasso = lasso_model.predict(X_test)
+
+# Step 7. Evaluate
+def evaluate_model(name, y_true, y_pred):
+    mse = mean_squared_error(y_true, y_pred)
+    mae = mean_absolute_error(y_true, y_pred)
+    r2 = r2_score(y_true, y_pred)
+    print(f"📊 {name} Results:")
+    print(f"  MSE: {mse:.2f}")
+    print(f"  MAE: {mae:.2f}")
+    print(f"  R²: {r2:.3f}")
+    print('-' * 35)
+    return {'Model': name, 'MSE': mse, 'MAE': mae, 'R²': r2}
+
+results = []
+results.append(evaluate_model("Linear Regression", y_test, y_pred_linear))
+results.append(evaluate_model("Ridge Regression", y_test, y_pred_ridge))
+results.append(evaluate_model("Lasso Regression", y_test, y_pred_lasso))
+
+# Step 8. Compare Models
+results_df = pd.DataFrame(results)
+print("\nModel Comparison:")
+print(results_df)
+
+# Step 9. Visualize Predictions
+plt.figure(figsize=(8,5))
+plt.plot(y_test.values, label='Actual Prices', marker='o')
+plt.plot(y_pred_linear, label='Linear Predicted', marker='x')
+plt.plot(y_pred_ridge, label='Ridge Predicted', marker='^')
+plt.plot(y_pred_lasso, label='Lasso Predicted', marker='s')
+plt.title('Actual vs Predicted House Prices')
+plt.xlabel('Test Sample Index')
+plt.ylabel('Price')
+plt.legend()
+plt.grid(True)
+plt.show()
+
+# Step 10. Coefficients
+print("\nModel Coefficients:")
+print(f"Linear: {linear_model.coef_}")
+print(f"Ridge:  {ridge_model.coef_}")
+print(f"Lasso:  {lasso_model.coef_}")
+```
+
+---
+
+## **5. Explanation**
+
+| Step | What It Does         | Why It’s Important                    |
+| ---- | -------------------- | ------------------------------------- |
+| 1    | Import libraries     | Tools for ML and visualization        |
+| 2    | Load CSV             | Get data into DataFrame               |
+| 3    | Split X and y        | Separate inputs and target            |
+| 4    | Train-test split     | Evaluate performance on unseen data   |
+| 5    | Train models         | Fit Linear, Ridge, and Lasso models   |
+| 6    | Predict              | Generate predictions on test data     |
+| 7    | Evaluate             | Measure model accuracy using metrics  |
+| 8    | Compare models       | Find best-performing algorithm        |
+| 9    | Visualize            | See how predicted prices match actual |
+| 10   | Analyze coefficients | Understand which features matter most |
+
+---
+
+## **6. Performance Metrics Used**
+
+| Metric       | Description                                                     | Ideal Value          |
+| ------------ | --------------------------------------------------------------- | -------------------- |
+| **MSE**      | Average squared error between actual and predicted values       | Lower = better       |
+| **MAE**      | Average absolute difference between actual and predicted values | Lower = better       |
+| **R² Score** | Proportion of variance explained by model                       | Closer to 1 = better |
+
+---
+
+## **7. Sample Output (Example)**
+
+```
+📊 Linear Regression Results:
+  MSE: 250000000.00
+  MAE: 12000.00
+  R²: 0.982
+-----------------------------------
+📊 Ridge Regression Results:
+  MSE: 252000000.00
+  MAE: 12200.00
+  R²: 0.981
+-----------------------------------
+📊 Lasso Regression Results:
+  MSE: 255000000.00
+  MAE: 12500.00
+  R²: 0.980
+-----------------------------------
+```
+
+Ridge and Lasso have similar results but smaller coefficients (less overfitting).
+
+---
+
+## **8. Comparison Table**
+
+| Model             | MSE  | MAE   | R²    | Notes                      |
+| ----------------- | ---- | ----- | ----- | -------------------------- |
+| Linear Regression | 250M | 12K   | 0.982 | Overfits slightly          |
+| Ridge Regression  | 252M | 12.2K | 0.981 | Smooth and stable          |
+| Lasso Regression  | 255M | 12.5K | 0.980 | Performs feature selection |
+
+---
+
+## **9. Insights**
+
+* Linear Regression fits perfectly on clean, simple data.
+* Ridge Regression is useful when **features are correlated** (stabilizes weights).
+* Lasso Regression is useful when **you want to remove unimportant features**.
+* Regularization (λ or alpha) controls how much the model penalizes large coefficients.
+
+---
+
+## **10. Next Steps**
+
+You can extend this project by:
+
+* Using a larger dataset (e.g., Kaggle’s *House Prices* dataset)
+* Applying **Polynomial Regression** for non-linear relationships
+* Using **Cross-Validation** for more reliable evaluation
+* Deploying your model using **Flask / FastAPI**
+
+---
+
+✅ **Project Ready for GitHub**
+
+* Add your `.csv` file
+* Upload this `.ipynb` or `.py`
+* Include a `README.md` describing the workflow
+
+---

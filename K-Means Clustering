@@ -1,0 +1,241 @@
+
+# 🤖 Unsupervised Learning — K-Means Clustering
+
+---
+
+## **1. What is Unsupervised Learning?**
+
+**Unsupervised Learning** is a type of machine learning where the model learns **patterns and structure** from data **without labeled outputs**.
+
+The goal is to find **hidden relationships**, **clusters**, or **groupings** within the data.
+
+### **Examples**
+
+| Task                         | Description                                                      |
+| ---------------------------- | ---------------------------------------------------------------- |
+| **Clustering**               | Group similar data points together (e.g., customers by behavior) |
+| **Dimensionality Reduction** | Simplify features while retaining information (e.g., PCA)        |
+| **Anomaly Detection**        | Detect unusual patterns (e.g., fraud detection)                  |
+
+---
+
+## **2. What is K-Means Clustering?**
+
+**K-Means** is one of the most popular unsupervised algorithms used for **clustering** — dividing data into **K groups** based on similarity.
+
+It minimizes the **distance** between data points and the cluster’s center (called the *centroid*).
+
+---
+
+### **How It Works (Intuition)**
+
+1. Choose the number of clusters **K**.
+2. Randomly initialize **K centroids**.
+3. Assign each data point to the **nearest centroid**.
+4. Recalculate the centroids as the **mean** of all points in that cluster.
+5. Repeat steps 3–4 until centroids **don’t change** much (convergence).
+
+---
+
+### **Mathematical Objective**
+
+Minimize the **Sum of Squared Distances (SSD)** between points and their cluster centroid:
+
+[
+J = \sum_{i=1}^{K} \sum_{x_j \in C_i} ||x_j - μ_i||^2
+]
+
+Where:
+
+* ( μ_i ) = centroid of cluster *i*
+* ( C_i ) = set of points assigned to cluster *i*
+
+---
+
+## **3. Example Use Cases**
+
+| Domain           | Example                               |
+| ---------------- | ------------------------------------- |
+| Marketing        | Customer segmentation                 |
+| Banking          | Grouping loan applicants by risk      |
+| Healthcare       | Grouping patients by symptoms         |
+| Image processing | Compressing or segmenting images      |
+| Retail           | Grouping products by purchase pattern |
+
+---
+
+## **4. K-Means Implementation (Python Example)**
+
+We’ll use **sklearn’s KMeans** to cluster customer data by **income** and **spending score**.
+
+```python
+# Step 1: Import Libraries
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.cluster import KMeans
+from sklearn.preprocessing import StandardScaler
+
+# Step 2: Example Dataset
+data = {
+    'Annual_Income': [15, 16, 17, 28, 29, 35, 45, 46, 47, 48, 85, 86, 87, 88, 90],
+    'Spending_Score': [39, 81, 6, 77, 40, 76, 6, 94, 3, 92, 79, 40, 82, 3, 90]
+}
+df = pd.DataFrame(data)
+print("Data Preview:\n", df.head())
+
+# Step 3: Standardize Features (important for KMeans)
+scaler = StandardScaler()
+scaled_data = scaler.fit_transform(df)
+
+# Step 4: Apply KMeans
+kmeans = KMeans(n_clusters=3, random_state=42)
+kmeans.fit(scaled_data)
+
+# Step 5: Add Cluster Labels to Data
+df['Cluster'] = kmeans.labels_
+print("\nClustered Data:\n", df)
+
+# Step 6: Visualize Clusters
+plt.figure(figsize=(7,5))
+plt.scatter(df['Annual_Income'], df['Spending_Score'], c=df['Cluster'], cmap='rainbow', s=100)
+plt.xlabel('Annual Income')
+plt.ylabel('Spending Score')
+plt.title('Customer Segmentation using K-Means')
+plt.show()
+```
+
+---
+
+### **Output (Clustered Data Example)**
+
+| Annual_Income | Spending_Score | Cluster |
+| ------------- | -------------- | ------- |
+| 15            | 39             | 0       |
+| 28            | 77             | 1       |
+| 47            | 3              | 2       |
+| ...           | ...            | ...     |
+
+---
+
+### **Cluster Visualization**
+
+A scatter plot will show 3 color-coded clusters.
+Each color represents customers with **similar income and spending habits**.
+
+---
+
+## **5. Choosing the Right Number of Clusters (K)**
+
+We can find the optimal **K** using the **Elbow Method**.
+
+### **Elbow Method Implementation**
+
+```python
+inertia = []  # Sum of squared distances to nearest cluster center
+
+for k in range(1, 10):
+    km = KMeans(n_clusters=k, random_state=42)
+    km.fit(scaled_data)
+    inertia.append(km.inertia_)
+
+plt.plot(range(1, 10), inertia, marker='o')
+plt.title('Elbow Method for Optimal K')
+plt.xlabel('Number of clusters (K)')
+plt.ylabel('Inertia (Within-Cluster SSE)')
+plt.show()
+```
+
+**Interpretation:**
+
+* Look for the “elbow point” — where the graph bends.
+* That K gives the best balance between **accuracy** and **simplicity**.
+
+---
+
+## **6. Evaluating K-Means Clustering**
+
+Since this is **unsupervised**, we don’t have actual labels — so we use **internal metrics**.
+
+| Metric                   | Description                                           |
+| ------------------------ | ----------------------------------------------------- |
+| **Inertia / SSE**        | Lower = tighter clusters                              |
+| **Silhouette Score**     | Measures separation between clusters (Range: -1 to 1) |
+| **Davies-Bouldin Index** | Lower = better clustering                             |
+
+### Example:
+
+```python
+from sklearn.metrics import silhouette_score
+
+score = silhouette_score(scaled_data, kmeans.labels_)
+print("Silhouette Score:", round(score, 3))
+```
+
+If **Silhouette Score ≈ 0.5–1.0 → good clustering.**
+
+---
+
+## **7. Real-World Interpretation (Example)**
+
+| Cluster | Characteristics              | Marketing Strategy            |
+| ------- | ---------------------------- | ----------------------------- |
+| 0       | Low Income, Low Spending     | Budget-friendly offers        |
+| 1       | Medium Income, High Spending | Upsell premium memberships    |
+| 2       | High Income, High Spending   | VIP customer loyalty programs |
+
+---
+
+## **8. Advantages & Limitations**
+
+### ✅ **Advantages**
+
+* Easy to understand and implement
+* Works well on large datasets
+* Fast and efficient (O(n))
+
+### ⚠️ **Limitations**
+
+* Must specify **K** in advance
+* Sensitive to **scale** and **outliers**
+* Works best on **spherical clusters** (not irregular shapes)
+
+---
+
+## **9. When to Use K-Means**
+
+Use K-Means when:
+
+* You need to **group unlabeled data** into similar segments
+* Your data is **numerical** and roughly forms circular clusters
+* You want **fast, interpretable clustering**
+
+---
+
+## **10. Key Takeaways**
+
+| Concept           | Description                                  |
+| ----------------- | -------------------------------------------- |
+| **Learning Type** | Unsupervised                                 |
+| **Goal**          | Find hidden groupings (clusters)             |
+| **Algorithm**     | K-Means                                      |
+| **Core Idea**     | Minimize distance to cluster centers         |
+| **Optimization**  | Lloyd’s Algorithm / Expectation-Minimization |
+| **Evaluation**    | Elbow Method, Silhouette Score               |
+| **Output**        | Cluster labels for each sample               |
+
+---
+
+## **11. Bonus: Visualizing Centroids**
+
+You can display cluster centroids directly:
+
+```python
+centroids = kmeans.cluster_centers_
+plt.scatter(df['Annual_Income'], df['Spending_Score'], c=df['Cluster'], cmap='rainbow', s=100)
+plt.scatter(centroids[:, 0]*df['Annual_Income'].std() + df['Annual_Income'].mean(),
+            centroids[:, 1]*df['Spending_Score'].std() + df['Spending_Score'].mean(),
+            color='black', marker='x', s=200, label='Centroids')
+plt.legend()
+plt.show()
+```

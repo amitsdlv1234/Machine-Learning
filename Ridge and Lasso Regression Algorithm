@@ -1,0 +1,130 @@
+
+# Ridge and Lasso Regression (Machine Learning)
+
+## 1. What is Regularization?
+
+When a **Linear Regression** model has too many features or correlated data, it can **overfit** — meaning it works great on training data but poorly on new data.
+
+**Regularization** helps fix that by **adding a penalty** to large coefficient values.
+This keeps the model simple and more general.
+
+---
+
+## 2. Ridge Regression (L2 Regularization)
+
+### Formula
+
+```
+J(β) = (1/m) Σ (yᵢ − ŷᵢ)² + λ Σ βⱼ²
+```
+
+### Simple Explanation
+
+* Adds the **square of coefficients (β²)** as a penalty.
+* Makes coefficients smaller, but **never exactly zero**.
+* Useful when your features are **correlated**.
+* Helps prevent overfitting.
+
+### Python Example
+
+```python
+from sklearn.linear_model import Ridge
+from sklearn.model_selection import train_test_split
+import pandas as pd
+
+# Load data
+df = pd.read_csv('house_data.csv')
+X = df[['Area', 'Bedrooms', 'Age']]
+y = df['Price']
+
+# Split data
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Train Ridge model
+ridge = Ridge(alpha=1.0)
+ridge.fit(X_train, y_train)
+
+print("R² Score:", ridge.score(X_test, y_test))
+print("Coefficients:", ridge.coef_)
+```
+
+### Example in Words
+
+If your model tries to fit every data point exactly, Ridge tells it:
+
+> “Don’t make the line too perfect — keep the slope smaller and smoother.”
+
+---
+
+## 3. Lasso Regression (L1 Regularization)
+
+### Formula
+
+```
+J(β) = (1/m) Σ (yᵢ − ŷᵢ)² + λ Σ |βⱼ|
+```
+
+### Simple Explanation
+
+* Adds the **absolute value (|β|)** of coefficients as a penalty.
+* Some coefficients become **exactly zero** → unimportant features are removed.
+* Great for **feature selection** and simplifying the model.
+
+### Python Example
+
+```python
+from sklearn.linear_model import Lasso
+
+# Train Lasso model
+lasso = Lasso(alpha=0.1)
+lasso.fit(X_train, y_train)
+
+print("R² Score:", lasso.score(X_test, y_test))
+print("Coefficients:", lasso.coef_)
+```
+
+### Example in Words
+
+If some features are not very useful, Lasso says:
+
+> “I’ll just make their weight zero — they don’t help much.”
+
+---
+
+## 4. Elastic Net (Combination of Both)
+
+If you want the balance of Ridge and Lasso:
+
+```python
+from sklearn.linear_model import ElasticNet
+
+elastic = ElasticNet(alpha=0.1, l1_ratio=0.5)
+elastic.fit(X_train, y_train)
+
+print("R² Score:", elastic.score(X_test, y_test))
+print("Coefficients:", elastic.coef_)
+```
+
+* **l1_ratio = 0.5** → 50% Ridge + 50% Lasso
+* Useful when you have both correlated and irrelevant features.
+
+---
+
+## 5. Comparison Table
+
+| Method                | Type of Penalty | Can Coefficients Become Zero? | Main Use             |     |                   |
+| --------------------- | --------------- | ----------------------------- | -------------------- | --- | ----------------- |
+| **Linear Regression** | No penalty      | No                            | Simple, clean data   |     |                   |
+| **Ridge Regression**  | L2 (β²)         | No                            | Correlated features  |     |                   |
+| **Lasso Regression**  | L1 (            | β                             | )                    | Yes | Feature selection |
+| **Elastic Net**       | L1 + L2         | Sometimes                     | Balance both effects |     |                   |
+
+---
+
+## 6. Summary
+
+* **Ridge** → Keeps all features, makes them smaller
+* **Lasso** → Removes less important features (sets them to zero)
+* **Elastic Net** → Mix of both Ridge and Lasso
+
+---

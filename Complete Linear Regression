@@ -1,0 +1,263 @@
+
+# Machine Learning — Linear Regression and Regularization
+
+---
+
+## 1. Introduction
+
+**Linear Regression** is a fundamental supervised learning algorithm used to predict a **continuous numeric value** based on one or more input features.
+It assumes a **linear relationship** between inputs (X) and output (Y).
+
+---
+
+## 2. Equation of Linear Regression
+
+```
+Y = β₀ + β₁X₁ + β₂X₂ + ... + βₙXₙ + ε
+```
+
+* **Y** → Predicted value
+* **X₁...Xₙ** → Input features
+* **β₀** → Intercept
+* **β₁...βₙ** → Coefficients (weights)
+* **ε** → Random error
+
+The goal: **Find the best β’s** that minimize the difference between actual and predicted Y.
+
+---
+
+## 3. Cost Function (Mean Squared Error)
+
+To measure how well our line fits the data, we use the **Mean Squared Error (MSE)**:
+
+```
+J(β) = (1/m) Σ (yᵢ − ŷᵢ)²
+```
+
+We want to **minimize J(β)** — smaller error = better fit.
+
+---
+
+## 4. Gradient Descent (Optimization)
+
+Gradient Descent is an iterative optimization algorithm used to find the best parameters (β values).
+
+### Steps:
+
+1. Start with random β values
+2. Compute the gradient (slope) of the cost function
+3. Update β’s in the opposite direction of the gradient
+
+### Formula:
+
+```
+βⱼ := βⱼ − α * (∂J/∂βⱼ)
+```
+
+Where:
+
+* **α (alpha)** → Learning rate (step size)
+* **∂J/∂βⱼ** → Derivative of cost w.r.t. βⱼ
+
+Repeat until the cost converges (stops changing significantly).
+
+---
+
+### Example (Gradient Descent Intuition)
+
+Imagine you’re standing on a hill (cost surface).
+You take small steps downhill (learning rate) until you reach the lowest point (minimum cost).
+
+Too big a step → you overshoot
+Too small a step → you take forever
+
+---
+
+## 5. Convergence Methods
+
+Convergence means reaching the minimum point of the cost function.
+
+| Method                                | Description                                | Pros         | Cons                       |
+| ------------------------------------- | ------------------------------------------ | ------------ | -------------------------- |
+| **Batch Gradient Descent**            | Uses all training data to compute gradient | Stable       | Slow on large datasets     |
+| **Stochastic Gradient Descent (SGD)** | Uses one sample at a time                  | Fast, online | Noisy updates              |
+| **Mini-Batch Gradient Descent**       | Uses small batches (e.g., 32, 64 samples)  | Balanced     | Requires tuning batch size |
+
+Usually, **Mini-Batch GD** is used in practice.
+
+---
+
+## 6. Linear Regression Implementation (Using Sklearn)
+
+```python
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error, r2_score
+import matplotlib.pyplot as plt
+
+# 1. Load dataset
+df = pd.read_csv('house_data.csv')  # must contain columns: Area, Price
+X = df[['Area']]
+y = df['Price']
+
+# 2. Split into training and testing
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# 3. Train the model
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+# 4. Predict
+y_pred = model.predict(X_test)
+
+# 5. Evaluate
+print("Intercept:", model.intercept_)
+print("Coefficient:", model.coef_)
+print("MSE:", mean_squared_error(y_test, y_pred))
+print("R²:", r2_score(y_test, y_pred))
+
+# 6. Visualize
+plt.scatter(X, y, color='blue', label='Actual Data')
+plt.plot(X, model.predict(X), color='red', label='Regression Line')
+plt.xlabel('Area')
+plt.ylabel('Price')
+plt.legend()
+plt.show()
+```
+
+---
+
+## 7. Performance Metrics
+
+After training, evaluate how well the model performs:
+
+| Metric                             | Formula                 | Meaning                                     |   |                             |
+| ---------------------------------- | ----------------------- | ------------------------------------------- | - | --------------------------- |
+| **MSE (Mean Squared Error)**       | (1/m) Σ (yᵢ − ŷᵢ)²      | Average squared error                       |   |                             |
+| **RMSE (Root Mean Squared Error)** | √MSE                    | Error in original units                     |   |                             |
+| **MAE (Mean Absolute Error)**      | (1/m) Σ                 | yᵢ − ŷᵢ                                     |   | Average absolute difference |
+| **R² (R-Squared)**                 | 1 − (Σ(y−ŷ)² / Σ(y−ȳ)²) | How much variance is explained by the model |   |                             |
+
+**Rule of thumb:**
+
+* R² close to 1 → good fit
+* Lower MSE, MAE → better performance
+
+---
+
+## 8. Regularization — Ridge and Lasso
+
+Linear Regression can **overfit** if coefficients get too large.
+Regularization fixes this by **penalizing large β values**.
+
+---
+
+### **Ridge Regression (L2 Regularization)**
+
+**Cost Function:**
+
+```
+J(β) = (1/m) Σ (yᵢ − ŷᵢ)² + λ Σ βⱼ²
+```
+
+**Key Idea:**
+
+* Adds a **squared penalty** term (β²)
+* Shrinks coefficients → smaller but not zero
+* Good for multicollinear features
+
+**Implementation:**
+
+```python
+from sklearn.linear_model import Ridge
+
+ridge = Ridge(alpha=1.0)
+ridge.fit(X_train, y_train)
+print("R²:", ridge.score(X_test, y_test))
+print("Coefficients:", ridge.coef_)
+```
+
+---
+
+### **Lasso Regression (L1 Regularization)**
+
+**Cost Function:**
+
+```
+J(β) = (1/m) Σ (yᵢ − ŷᵢ)² + λ Σ |βⱼ|
+```
+
+**Key Idea:**
+
+* Adds **absolute value** penalty (|β|)
+* Some coefficients become exactly zero → automatic feature selection
+* Useful for sparse models (few important features)
+
+**Implementation:**
+
+```python
+from sklearn.linear_model import Lasso
+
+lasso = Lasso(alpha=0.1)
+lasso.fit(X_train, y_train)
+print("R²:", lasso.score(X_test, y_test))
+print("Coefficients:", lasso.coef_)
+```
+
+---
+
+### **Elastic Net (L1 + L2 Combined)**
+
+**Cost Function:**
+
+```
+J(β) = (1/m) Σ (yᵢ − ŷᵢ)² + λ₁ Σ |βⱼ| + λ₂ Σ βⱼ²
+```
+
+**Idea:**
+Balances Ridge and Lasso effects.
+
+**Implementation:**
+
+```python
+from sklearn.linear_model import ElasticNet
+
+elastic = ElasticNet(alpha=0.1, l1_ratio=0.5)
+elastic.fit(X_train, y_train)
+print("R²:", elastic.score(X_test, y_test))
+print("Coefficients:", elastic.coef_)
+```
+
+---
+
+## 9. Comparison Summary
+
+| Model                 | Penalty                  | Coefficients Can Be Zero? | Ideal For                       | Feature Selection |                 |     |
+| --------------------- | ------------------------ | ------------------------- | ------------------------------- | ----------------- | --------------- | --- |
+| **Linear Regression** | None                     | No                        | Clean, simple data              | No                |                 |     |
+| **Ridge (L2)**        | Sum of squares (β²)      | No                        | Correlated features             | No                |                 |     |
+| **Lasso (L1)**        | Sum of absolute values ( | β                         | )                               | Yes               | Sparse features | Yes |
+| **Elastic Net**       | Mix of L1 + L2           | Sometimes                 | Both correlated and sparse data | Partial           |                 |     |
+
+---
+
+## 10. Visual Intuition
+
+* **Linear Regression** → Fits best line without any penalty
+* **Ridge** → Shrinks all coefficients equally
+* **Lasso** → Eliminates unimportant features (sets β = 0)
+* **Elastic Net** → Combines both behaviors
+
+---
+
+## 11. Key Takeaways
+
+* Use **Linear Regression** when the dataset is simple and clean.
+* Use **Ridge** when features are correlated.
+* Use **Lasso** when you want feature selection.
+* Use **Elastic Net** for a balance between both.
+* Always evaluate using **MSE, RMSE, MAE, and R²**.
+* Tune **α (lambda)** to control regularization strength.
+
+---
